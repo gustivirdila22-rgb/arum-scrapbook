@@ -1634,19 +1634,6 @@ function App() {
   "
 >
 
-  <div>
-
-    <p className="font-medium text-black/50">
-      arum © 2026
-    </p>
-
-    <p className="mt-1">
-      just a little corner of the internet.
-    </p>
-
-  </div>
-
-
   <div className="flex items-center gap-6">
 
     <a
