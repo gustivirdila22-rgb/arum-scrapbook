@@ -6,6 +6,9 @@ function App() {
     'Arum is probably scrolling TikTok right now.'
   )
   const [mood, setMood] = useState(38)
+  const [cursor, setCursor] = useState({ x: -500, y: -500 })
+  const [visibleSections, setVisibleSections] = useState({})
+  const [factKey, setFactKey] = useState(0)
 
   const audioRef = useRef(null)
 
@@ -35,8 +38,14 @@ function App() {
   }
 
   const randomFact = () => {
-    const randomIndex = Math.floor(Math.random() * facts.length)
+    let randomIndex = Math.floor(Math.random() * facts.length)
+
+    while (facts[randomIndex] === fact && facts.length > 1) {
+      randomIndex = Math.floor(Math.random() * facts.length)
+    }
+
     setFact(facts[randomIndex])
+    setFactKey((prev) => prev + 1)
   }
 
   const toggleMusic = () => {
@@ -73,6 +82,45 @@ function App() {
     }
   }, [])
 
+  useEffect(() => {
+    const handleMouseMove = (event) => {
+      setCursor({
+        x: event.clientX,
+        y: event.clientY,
+      })
+    }
+
+    window.addEventListener('mousemove', handleMouseMove)
+
+    return () => {
+      window.removeEventListener('mousemove', handleMouseMove)
+    }
+  }, [])
+
+  useEffect(() => {
+    const elements = document.querySelectorAll('[data-reveal]')
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            setVisibleSections((prev) => ({
+              ...prev,
+              [entry.target.dataset.reveal]: true,
+            }))
+          }
+        })
+      },
+      {
+        threshold: 0.1,
+      }
+    )
+
+    elements.forEach((element) => observer.observe(element))
+
+    return () => observer.disconnect()
+  }, [])
+
   const getMoodText = () => {
     if (mood <= 20) {
       return 'absolutely not doing anything today.'
@@ -93,1595 +141,684 @@ function App() {
     return 'WHO GAVE HER THIS MUCH PRODUCTIVITY?'
   }
 
+  const reveal = (id) =>
+    visibleSections[id] ? 'reveal visible' : 'reveal'
+
   return (
-    <main className="bg-[#f5f3ef] text-[#1f1f1f] overflow-hidden">
+    <main className="site-shell">
+      {/* cursor */}
+      <div
+        className="cursor-glow"
+        style={{
+          left: cursor.x,
+          top: cursor.y,
+        }}
+      />
 
-      {/* AUDIO */}
+      {/* floating decorations */}
+      <div className="floating-decor decor-star">✦</div>
+      <div className="floating-decor decor-heart">♡</div>
+      <div className="floating-decor decor-cloud">☁</div>
 
+      {/* audio */}
       <audio
         ref={audioRef}
         src="/music/fallingforyou.mp3"
       />
 
-
-      {/* HEADER */}
-
-      <header className="max-w-5xl mx-auto px-6 pt-7">
-
-        <div className="flex items-center justify-between">
-
+      {/* ================= HEADER ================= */}
+      <header className="site-header">
+        <div className="header-inner">
           <button
             onClick={backToTop}
-            className="
-              group
-              flex
-              items-center
-              gap-2
-              hover:opacity-60
-              transition
-            "
+            className="logo-button"
           >
-            <span
-              className="
-                font-[Space_Grotesk]
-                text-lg
-                font-semibold
-                tracking-tight
-              "
-            >
-              arum
-            </span>
-
-            <span
-              className="
-                w-1.5
-                h-1.5
-                rounded-full
-                bg-[#8F3138]
-                group-hover:scale-150
-                transition
-              "
-            />
+            <span>arum</span>
+            <span className="logo-heart">♡</span>
           </button>
 
-          <div className="flex items-center gap-4">
-
-            <span
-              className="
-                hidden
-                sm:block
-                text-[10px]
-                uppercase
-                tracking-[0.25em]
-                text-black/30
-              "
-            >
-              personal archive
+          <div className="header-meta">
+            <span className="header-note">
+              personal scrapbook
             </span>
 
-            <span className="text-xs text-black/35 font-mono">
+            <span className="header-number">
               01
             </span>
-
           </div>
-
         </div>
 
-        <div className="mt-5 h-px bg-black/10" />
-
+        <div className="header-line">
+          <span />
+        </div>
       </header>
 
+      {/* ================= HERO ================= */}
+      <section className="hero-section">
+        <div className="hero-deco hero-deco-star">✦</div>
+        <div className="hero-deco hero-deco-heart">♡</div>
+        <div className="hero-deco hero-deco-line">〰</div>
 
-      {/* SECTION 01 */}
+        <div className="hero-grid">
+          <div className="hero-copy">
+            <div className="hero-intro">
+              <span className="intro-line" />
+              <span>hi, i'm</span>
+            </div>
 
-      <section
-        className="
-          max-w-5xl
-          mx-auto
-          min-h-[88vh]
-          px-6
-          flex
-          items-center
-        "
-      >
-
-        <div
-          className="
-            w-full
-            grid
-            md:grid-cols-2
-            gap-16
-            items-center
-          "
-        >
-
-          <div>
-
-            <p className="text-sm text-black/45 mb-5">
-              hi, i'm
-            </p>
-
-            <h1
-              className="
-                font-[Space_Grotesk]
-                text-7xl
-                md:text-8xl
-                font-bold
-                tracking-[-0.07em]
-                leading-none
-              "
-            >
-              Arum<span className="text-[#8F3138]">.</span>
+            <h1 className="hero-title">
+              Arum<span>.</span>
             </h1>
 
-            <p
-              className="
-                mt-8
-                max-w-md
-                text-lg
-                leading-relaxed
-                text-black/60
-              "
-            >
-              almost 20, ambivert, professional night owl,
-              and somehow only productive after dark.
-            </p>
+            <div className="hero-tags">
+              <span>ALMOST 20</span>
+              <b>•</b>
+              <span>AMBIVERT</span>
+              <b>•</b>
+              <span>NIGHT OWL</span>
+            </div>
 
-            <button
-              onClick={() => scrollToSection('about')}
-              className="
-                mt-8
-                px-5
-                py-2.5
-                border
-                border-black/20
-                rounded-full
-                text-sm
-                hover:bg-black
-                hover:text-white
-                hover:-translate-y-0.5
-                transition-all
-              "
-            >
-              take a look →
-            </button>
+            <div className="hero-description-wrap">
+              <span className="tiny-star">✦</span>
 
+              <p className="hero-description">
+                A tiny corner of the internet where I
+                keep random thoughts, favorite things,
+                questionable decisions, and whatever
+                happens after 10 PM.
+              </p>
+            </div>
+
+            <div className="hero-actions">
+              <button
+                onClick={() => scrollToSection('about')}
+                className="main-button"
+              >
+                explore my little world
+                <span>→</span>
+              </button>
+
+              <p className="warning-note">
+                ✎ warning: mildly chaotic
+              </p>
+            </div>
           </div>
 
+          {/* MUSIC CARD */}
+          <div className="music-area">
+            <div className="scroll-note">
+              keep
+              <br />
+              scrolling ↓
+            </div>
 
-          {/* MUSIC PLAYER */}
+            <div className="music-sticker">
+              MUSIC LOG
+            </div>
 
-          <div className="flex justify-center md:justify-end">
+            <div className="tape tape-one" />
+            <div className="tape tape-two" />
 
-            <div
-              className="
-                relative
-                w-full
-                max-w-sm
-                bg-white
-                p-7
-                border
-                border-black/10
-                shadow-[4px_5px_0_rgba(0,0,0,0.06)]
-                rotate-1
-                hover:rotate-0
-                transition-transform
-                duration-300
-              "
-            >
+            <div className="music-card">
+              <div className="music-card-top">
+                <span>CURRENTLY LISTENING</span>
 
-              <p
-                className="
-                  text-xs
-                  uppercase
-                  tracking-widest
-                  text-black/35
-                "
-              >
-                currently listening
-              </p>
-
-              <div className="mt-10">
-
-                <p
-                  className="
-                    font-[Space_Grotesk]
-                    text-3xl
-                    font-semibold
-                  "
-                >
-                  fallingforyou
-                </p>
-
-                <p className="mt-2 text-sm text-black/45">
-                  The 1975
-                </p>
-
+                <span className="music-number">
+                  001
+                </span>
               </div>
 
-              <div className="mt-10 flex items-center gap-4">
+              <div className="record">
+                <div className="record-lines">
+                  <span />
+                  <span />
+                  <span />
+                  <span />
+                  <span />
+                </div>
 
                 <button
                   onClick={toggleMusic}
-                  className="
-                    w-10
-                    h-10
-                    rounded-full
-                    border
-                    border-black/20
-                    flex
-                    items-center
-                    justify-center
-                    text-xs
-                    hover:bg-black
-                    hover:text-white
-                    transition
-                  "
+                  className={`record-center ${
+                    isPlaying ? 'record-playing' : ''
+                  }`}
+                  aria-label="Play music"
                 >
-                  {isPlaying ? 'Ⅱ' : '▶'}
+                  {isPlaying ? 'Ⅱ' : '♡'}
                 </button>
+              </div>
 
-                <div
-                  className="
-                    flex-1
-                    h-px
-                    bg-black/15
-                    overflow-hidden
-                  "
-                >
-                  <div
-                    className={`
-                      h-full
-                      bg-black
-                      transition-all
-                      duration-700
-                      ${isPlaying ? 'w-2/3' : 'w-1/3'}
-                    `}
-                  />
+              <div className="music-info">
+                <div>
+                  <p className="music-title">
+                    fallingforyou
+                  </p>
+
+                  <p className="music-artist">
+                    The 1975
+                  </p>
                 </div>
 
+                <div
+                  className={`equalizer ${
+                    isPlaying ? 'playing' : ''
+                  }`}
+                >
+                  <span />
+                  <span />
+                  <span />
+                  <span />
+                  <span />
+                </div>
               </div>
 
-              <p className="mt-8 text-xs text-black/30">
-                {isPlaying ? 'now playing' : 'currently on repeat'}
-              </p>
+              <div className="music-bottom">
+                <span>
+                  {isPlaying
+                    ? 'now playing'
+                    : 'currently on repeat'}
+                </span>
 
+                <span>♡</span>
+              </div>
             </div>
 
+            <div className="tiny-note">
+              one of those songs
+              <br />
+              that stays around.
+            </div>
           </div>
-
         </div>
 
+        <button
+          onClick={() => scrollToSection('about')}
+          className="scroll-indicator"
+        >
+          <span>scroll to explore</span>
+          <span className="scroll-arrow">↓</span>
+        </button>
       </section>
 
-
-      {/* SECTION 02 — ABOUT */}
-
+      {/* ================= ABOUT ================= */}
       <section
         id="about"
-        className="max-w-5xl mx-auto min-h-screen px-6 py-28"
+        data-reveal="about"
+        className={`section ${reveal('about')}`}
       >
+        <div className="section-inner">
+          <div className="section-heading">
+            <p className="section-label">
+              02 / a little bit about me
+            </p>
 
-        <div className="relative">
+            <span className="heading-doodle">
+              ✎
+            </span>
+          </div>
 
-          <p
-            className="
-              text-xs
-              uppercase
-              tracking-[0.25em]
-              text-black/35
-            "
-          >
-            02 / a little bit about me
-          </p>
-
-          <h2
-            className="
-              mt-8
-              font-[Space_Grotesk]
-              text-5xl
-              md:text-7xl
-              font-bold
-              tracking-[-0.05em]
-              max-w-3xl
-            "
-          >
+          <h2 className="big-heading">
             still figuring
             <br />
-            <span className="text-black/35">
-              things out.
-            </span>
+            <span>things out.</span>
           </h2>
 
-          <div
-            className="
-              mt-10
-              md:absolute
-              md:right-10
-              md:top-10
-              rotate-[-3deg]
-              text-sm
-              text-black/45
-            "
-          >
-            <span className="block">
-              ↓ this is basically me
-            </span>
+          <div className="about-grid">
+            <div className="paper-card personality-card">
+              <div className="paper-pin">✦</div>
 
-            <span className="block mt-1">
-              on most days
-            </span>
-          </div>
+              <p className="card-label">
+                personality
+              </p>
 
-          <div
-            className="
-              mt-20
-              grid
-              md:grid-cols-12
-              gap-8
-              items-start
-            "
-          >
+              <p className="personality-title">
+                ambivert.
+              </p>
 
-            <div className="md:col-span-7">
+              <p className="card-description">
+                I like people. I also really like being
+                left alone. It depends on the day,
+                honestly.
+              </p>
 
-              <div
-                className="
-                  bg-white
-                  border
-                  border-black/10
-                  p-8
-                  md:p-10
-                  shadow-[5px_6px_0_rgba(0,0,0,0.04)]
-                  rotate-[-1deg]
-                  hover:rotate-0
-                  transition-transform
-                  duration-300
-                "
-              >
-
-                <p
-                  className="
-                    text-xs
-                    uppercase
-                    tracking-widest
-                    text-black/30
-                  "
-                >
-                  personality
-                </p>
-
-                <p
-                  className="
-                    mt-8
-                    font-[Space_Grotesk]
-                    text-5xl
-                    md:text-6xl
-                    font-semibold
-                  "
-                >
-                  ambivert.
-                </p>
-
-                <p
-                  className="
-                    mt-5
-                    max-w-lg
-                    text-base
-                    md:text-lg
-                    leading-relaxed
-                    text-black/55
-                  "
-                >
-                  I like people. I also really like being
-                  left alone. It depends on the day,
-                  honestly.
-                </p>
-
-              </div>
-
+              <span className="card-scribble">
+                makes sense? probably.
+              </span>
             </div>
 
-
-            <div
-              className="
-                md:col-span-5
-                space-y-6
-                md:pt-12
-              "
-            >
-
-              <div className="border-t border-black/15 pt-5">
-
-                <p
-                  className="
-                    text-xs
-                    uppercase
-                    tracking-widest
-                    text-black/30
-                  "
-                >
+            <div className="about-details">
+              <div className="detail-item">
+                <span className="card-label">
                   zodiac
-                </p>
+                </span>
 
-                <p
-                  className="
-                    mt-3
-                    font-[Space_Grotesk]
-                    text-3xl
-                    font-semibold
-                  "
-                >
-                  Virgo
-                </p>
-
+                <strong>Virgo</strong>
               </div>
 
-
-              <div className="border-t border-black/15 pt-5">
-
-                <p
-                  className="
-                    text-xs
-                    uppercase
-                    tracking-widest
-                    text-black/30
-                  "
-                >
+              <div className="detail-item">
+                <span className="card-label">
                   most productive
-                </p>
+                </span>
 
-                <p
-                  className="
-                    mt-3
-                    font-[Space_Grotesk]
-                    text-3xl
-                    font-semibold
-                  "
-                >
-                  after 10 PM
-                </p>
+                <strong>after 10 PM</strong>
 
-                <p className="mt-2 text-sm text-black/40">
+                <small>
                   motivation apparently has office hours.
-                </p>
-
+                </small>
               </div>
 
-
-              <div className="border-t border-black/15 pt-5">
-
-                <p
-                  className="
-                    text-xs
-                    uppercase
-                    tracking-widest
-                    text-black/30
-                  "
-                >
+              <div className="detail-item">
+                <span className="card-label">
                   current status
-                </p>
+                </span>
 
-                <p className="mt-3 text-lg text-black/60">
-                  figuring things out, as usual.
-                </p>
-
+                <strong>figuring things out.</strong>
               </div>
-
             </div>
-
           </div>
 
-
-          <div className="mt-24 max-w-xl ml-auto text-right">
-
-            <p
-              className="
-                font-[Space_Grotesk]
-                text-2xl
-                md:text-3xl
-                leading-snug
-              "
-            >
-              “I'll do it later.”
-            </p>
-
-            <p className="mt-2 text-xs text-black/35">
-              — me, probably
-            </p>
-
+          <div className="quote-block">
+            <p>“I'll do it later.”</p>
+            <span>— me, probably</span>
           </div>
-
         </div>
-
       </section>
 
-
-      {/* SECTION 03 — THINGS I LIKE */}
-
+      {/* ================= LIKES ================= */}
       <section
         id="likes"
-        className="max-w-5xl mx-auto px-6 py-28"
+        data-reveal="likes"
+        className={`section likes-section ${reveal('likes')}`}
       >
+        <div className="section-inner">
+          <div className="section-heading">
+            <p className="section-label">
+              03 / things I like
+            </p>
 
-        <p
-          className="
-            text-xs
-            uppercase
-            tracking-[0.25em]
-            text-black/35
-          "
-        >
-          03 / things I like
-        </p>
-
-        <div
-          className="
-            mt-8
-            flex
-            flex-col
-            md:flex-row
-            md:items-end
-            justify-between
-            gap-8
-          "
-        >
-
-          <h2
-            className="
-              font-[Space_Grotesk]
-              text-5xl
-              md:text-7xl
-              font-bold
-              tracking-[-0.05em]
-            "
-          >
-            little things
-            <br />
-            <span className="text-black/35">
-              that make me happy.
+            <span className="heading-doodle">
+              ♡
             </span>
-          </h2>
+          </div>
 
-          <p
-            className="
-              max-w-xs
-              text-sm
-              leading-relaxed
-              text-black/45
-            "
-          >
-            Nothing too deep.
-            Just things I keep coming back to.
-          </p>
+          <div className="heading-row">
+            <h2 className="big-heading">
+              little things
+              <br />
+              <span>that make me happy.</span>
+            </h2>
 
-        </div>
+            <p className="heading-description">
+              Nothing too deep.
+              <br />
+              Just things I keep coming back to.
+            </p>
+          </div>
 
+          <div className="likes-grid">
+            <div className="paper-card food-card">
+              <span className="mini-icon">🍜</span>
 
-        <div
-          className="
-            mt-20
-            grid
-            md:grid-cols-12
-            gap-6
-            items-start
-          "
-        >
-
-          <div className="md:col-span-5">
-
-            <div
-              className="
-                bg-white
-                border
-                border-black/10
-                p-8
-                shadow-[4px_5px_0_rgba(0,0,0,0.05)]
-                rotate-[-2deg]
-                hover:rotate-0
-                hover:-translate-y-1
-                transition-all
-                duration-300
-              "
-            >
-
-              <p className="text-xs uppercase tracking-widest text-black/30">
+              <p className="card-label">
                 comfort food
               </p>
 
-              <h3
-                className="
-                  mt-8
-                  font-[Space_Grotesk]
-                  text-4xl
-                  font-semibold
-                "
-              >
-                Bakso Malang
-              </h3>
+              <h3>Bakso Malang</h3>
 
-              <p className="mt-4 text-sm text-black/45 leading-relaxed">
+              <p>
                 honestly, this deserves its own category.
               </p>
 
+              <span className="hand-note">
+                always yes.
+              </span>
             </div>
 
-          </div>
+            <div className="paper-card drink-card">
+              <span className="mini-icon">☕</span>
 
-
-          <div className="md:col-span-4 md:mt-14">
-
-            <div
-              className="
-                bg-[#e9e5dc]
-                p-7
-                shadow-[4px_5px_0_rgba(0,0,0,0.04)]
-                rotate-[2deg]
-                hover:rotate-0
-                hover:-translate-y-1
-                transition-all
-                duration-300
-              "
-            >
-
-              <p className="text-xs uppercase tracking-widest text-black/30">
+              <p className="card-label">
                 drink of choice
               </p>
 
-              <h3
-                className="
-                  mt-7
-                  font-[Space_Grotesk]
-                  text-3xl
-                  font-semibold
-                "
-              >
-                Es Teh Kampul
-              </h3>
+              <h3>Es Teh Kampul</h3>
 
-              <p className="mt-3 text-sm text-black/45">
+              <p>
                 Solo knows what it's doing.
               </p>
-
             </div>
 
-          </div>
+            <div className="paper-card music-like-card">
+              <span className="mini-icon">♪</span>
 
-
-          <div className="md:col-span-3">
-
-            <div
-              className="
-                bg-white
-                border
-                border-black/10
-                p-6
-                rotate-[-1deg]
-                hover:rotate-0
-                hover:-translate-y-1
-                transition-all
-                duration-300
-              "
-            >
-
-              <p className="text-xs uppercase tracking-widest text-black/30">
+              <p className="card-label">
                 currently obsessed
               </p>
 
-              <h3
-                className="
-                  mt-7
-                  font-[Space_Grotesk]
-                  text-2xl
-                  font-semibold
-                "
-              >
-                The 1975
-              </h3>
+              <h3>The 1975</h3>
 
-              <p className="mt-3 text-sm text-black/45">
+              <p>
                 fallingforyou on repeat.
               </p>
-
             </div>
 
-          </div>
-
-
-          <div className="md:col-span-4 md:ml-10 md:mt-8">
-
-            <div
-              className="
-                bg-[#8F3138]
-                text-white
-                p-8
-                rotate-[1deg]
-                shadow-[5px_6px_0_rgba(0,0,0,0.08)]
-                hover:rotate-0
-                transition-transform
-                duration-300
-              "
-            >
-
-              <p className="text-xs uppercase tracking-widest text-white/60">
+            <div className="red-card">
+              <span className="card-label">
                 apparently
+              </span>
+
+              <h3>red.</h3>
+
+              <p>
+                Most of my stuff is red.
+                Don't ask why.
               </p>
 
-              <h3
-                className="
-                  mt-6
-                  font-[Space_Grotesk]
-                  text-4xl
-                  font-semibold
-                "
-              >
-                red.
-              </h3>
-
-              <p className="mt-3 text-sm text-white/65">
-                Most of my stuff is red. Don't ask why.
-              </p>
-
+              <span className="red-heart">♡</span>
             </div>
 
-          </div>
-
-
-          <div className="md:col-span-5 md:mt-20">
-
-            <div className="border-t border-black/15 pt-6">
-
-              <p className="text-xs uppercase tracking-widest text-black/30">
+            <div className="drama-note">
+              <span className="card-label">
                 currently watching
-              </p>
+              </span>
 
-              <h3
-                className="
-                  mt-5
-                  font-[Space_Grotesk]
-                  text-3xl
-                  font-semibold
-                "
-              >
-                Teach You a Lesson
-              </h3>
+              <h3>Teach You a Lesson</h3>
 
-              <p className="mt-3 text-sm text-black/45">
+              <p>
                 yes, another drama.
               </p>
 
+              <span className="note-arrow">↗</span>
             </div>
 
-          </div>
+            <div className="paper-card tiktok-card">
+              <span className="mini-icon">⌁</span>
 
-
-          <div className="md:col-span-3 md:mt-8">
-
-            <div
-              className="
-                bg-white
-                border
-                border-black/10
-                p-6
-                rotate-[2deg]
-                hover:rotate-0
-                hover:-translate-y-1
-                transition-all
-                duration-300
-              "
-            >
-
-              <p className="text-xs uppercase tracking-widest text-black/30">
+              <p className="card-label">
                 daily activity
               </p>
 
-              <h3
-                className="
-                  mt-6
-                  font-[Space_Grotesk]
-                  text-2xl
-                  font-semibold
-                "
-              >
-                scrolling TikTok
-              </h3>
+              <h3>scrolling TikTok</h3>
 
-              <p className="mt-3 text-sm text-black/45">
-                productive? no. entertaining? absolutely.
+              <p>
+                productive? no.
+                entertaining? absolutely.
               </p>
-
             </div>
-
           </div>
-
         </div>
-
       </section>
 
-
-      {/* SECTION 04 — THE ARUM OPERATING SYSTEM */}
-
-<section className="max-w-5xl mx-auto px-6 py-32">
-
-  <div className="flex flex-col md:flex-row md:items-end justify-between gap-8">
-
-    <div>
-
-      <p
-        className="
-          text-xs
-          uppercase
-          tracking-[0.25em]
-          text-black/35
-        "
-      >
-        04 / the arum operating system
-      </p>
-
-      <h2
-        className="
-          mt-8
-          font-[Space_Grotesk]
-          text-5xl
-          md:text-7xl
-          font-bold
-          tracking-[-0.05em]
-        "
-      >
-        system
-        <br />
-        <span className="text-black/35">
-          diagnostics.
-        </span>
-      </h2>
-
-    </div>
-
-
-    <p
-      className="
-        max-w-xs
-        text-sm
-        leading-relaxed
-        text-black/45
-      "
-    >
-      A completely unnecessary but
-      surprisingly accurate analysis
-      of how Arum operates.
-    </p>
-
-  </div>
-
-
-  {/* SYSTEM CARD */}
-
-  <div
-    className="
-      mt-20
-      bg-[#1f1f1f]
-      text-white
-      p-7
-      md:p-10
-      shadow-[7px_8px_0_rgba(0,0,0,0.08)]
-      rotate-[0.5deg]
-    "
-  >
-
-    {/* CARD HEADER */}
-
-    <div
-      className="
-        flex
-        flex-col
-        sm:flex-row
-        sm:items-center
-        justify-between
-        gap-4
-        border-b
-        border-white/10
-        pb-5
-      "
-    >
-
-      <div className="flex items-center gap-3">
-
-        <span
-          className="
-            w-2
-            h-2
-            rounded-full
-            bg-[#8F3138]
-            animate-pulse
-          "
-        />
-
-        <p
-          className="
-            text-xs
-            uppercase
-            tracking-[0.2em]
-            text-white/50
-          "
-        >
-          arum.exe
-        </p>
-
-      </div>
-
-
-      <p className="text-xs text-white/30 font-mono">
-        STATUS: ONLINE
-      </p>
-
-    </div>
-
-
-    {/* SYSTEM STATS */}
-
-    <div className="mt-8 space-y-7">
-
-      {/* Sleep */}
-
-      <div>
-
-        <div className="flex justify-between items-end mb-2">
-
-          <span className="text-sm text-white/60">
-            sleep schedule
-          </span>
-
-          <span className="text-xs text-white/30 font-mono">
-            unstable
-          </span>
-
-        </div>
-
-        <div className="h-2 bg-white/10 overflow-hidden">
-
-          <div
-            className="
-              h-full
-              bg-white/60
-              w-[38%]
-            "
-          />
-
-        </div>
-
-      </div>
-
-
-      {/* Productivity */}
-
-      <div>
-
-        <div className="flex justify-between items-end mb-2">
-
-          <span className="text-sm text-white/60">
-            productivity
-          </span>
-
-          <span className="text-xs text-white/30 font-mono">
-            night-based
-          </span>
-
-        </div>
-
-        <div className="h-2 bg-white/10 overflow-hidden">
-
-          <div
-            className="
-              h-full
-              bg-white/60
-              w-[72%]
-            "
-          />
-
-        </div>
-
-      </div>
-
-
-      {/* Social Battery */}
-
-      <div>
-
-        <div className="flex justify-between items-end mb-2">
-
-          <span className="text-sm text-white/60">
-            social battery
-          </span>
-
-          <span className="text-xs text-white/30 font-mono">
-            67%
-          </span>
-
-        </div>
-
-        <div className="h-2 bg-white/10 overflow-hidden">
-
-          <div
-            className="
-              h-full
-              bg-white/60
-              w-[67%]
-            "
-          />
-
-        </div>
-
-      </div>
-
-
-      {/* Motivation */}
-
-      <div>
-
-        <div className="flex justify-between items-end mb-2">
-
-          <span className="text-sm text-white/60">
-            motivation
-          </span>
-
-          <span className="text-xs text-white/30 font-mono">
-            loading...
-          </span>
-
-        </div>
-
-        <div className="h-2 bg-white/10 overflow-hidden">
-
-          <div
-            className="
-              h-full
-              bg-white/60
-              w-[45%]
-              animate-pulse
-            "
-          />
-
-        </div>
-
-      </div>
-
-    </div>
-
-
-    {/* SYSTEM INFO */}
-
-    <div
-      className="
-        mt-10
-        pt-6
-        border-t
-        border-white/10
-        grid
-        grid-cols-2
-        md:grid-cols-4
-        gap-6
-      "
-    >
-
-      <div>
-
-        <p className="text-[10px] uppercase tracking-widest text-white/30">
-          default mode
-        </p>
-
-        <p className="mt-2 text-sm text-white/70">
-          chaotic
-        </p>
-
-      </div>
-
-
-      <div>
-
-        <p className="text-[10px] uppercase tracking-widest text-white/30">
-          main activity
-        </p>
-
-        <p className="mt-2 text-sm text-white/70">
-          scrolling
-        </p>
-
-      </div>
-
-
-      <div>
-
-        <p className="text-[10px] uppercase tracking-widest text-white/30">
-          peak hour
-        </p>
-
-        <p className="mt-2 text-sm text-white/70">
-          10 PM+
-        </p>
-
-      </div>
-
-
-      <div>
-
-        <p className="text-[10px] uppercase tracking-widest text-white/30">
-          current state
-        </p>
-
-        <p className="mt-2 text-sm text-white/70">
-          functioning
-        </p>
-
-      </div>
-
-    </div>
-
-  </div>
-
-
-  {/* DAILY CYCLE */}
-
-  <div className="mt-24">
-
-    <div className="flex items-center gap-4">
-
-      <p
-        className="
-          text-xs
-          uppercase
-          tracking-[0.2em]
-          text-black/35
-        "
-      >
-        daily cycle
-      </p>
-
-      <div className="h-px bg-black/10 flex-1" />
-
-    </div>
-
-
-    <div className="mt-8">
-
-      {[
-        ['08:00', 'probably still sleepy'],
-        ['12:00', 'functioning'],
-        ['17:00', 'looking for food'],
-        ['20:00', 'maybe productive'],
-        ['23:00', 'suddenly has ideas'],
-        ['02:00', 'why am I still awake'],
-      ].map(([time, activity], index) => (
-
-        <div
-          key={time}
-          className="
-            group
-            flex
-            items-center
-            gap-6
-            md:gap-10
-            py-5
-            border-b
-            border-black/10
-            hover:pl-3
-            transition-all
-          "
-        >
-
-          <span
-            className="
-              w-14
-              text-xs
-              font-mono
-              text-black/30
-            "
-          >
-            {time}
-          </span>
-
-
-          <span
-            className="
-              w-2
-              h-2
-              rounded-full
-              bg-black/15
-              group-hover:bg-[#8F3138]
-              group-hover:scale-150
-              transition
-            "
-          />
-
-
-          <p
-            className="
-              font-[Space_Grotesk]
-              text-lg
-              md:text-xl
-              font-medium
-              group-hover:translate-x-1
-              transition
-            "
-          >
-            {activity}
-          </p>
-
-
-          <span
-            className="
-              ml-auto
-              hidden
-              sm:block
-              text-[10px]
-              font-mono
-              text-black/20
-            "
-          >
-            0{index + 1}
-          </span>
-
-        </div>
-
-      ))}
-
-    </div>
-
-  </div>
-
-
-  {/* SMALL NOTE */}
-
-  <div className="mt-16 flex justify-end">
-
-    <p
-      className="
-        max-w-xs
-        text-right
-        text-xs
-        leading-relaxed
-        text-black/30
-        rotate-[-2deg]
-      "
-    >
-      system is functioning normally.
-      <br />
-      probably.
-    </p>
-
-  </div>
-
-</section>
-
-
-      {/* SECTION 05 — RANDOM */}
-
+      {/* ================= SYSTEM ================= */}
       <section
-        className="
-          max-w-5xl
-          mx-auto
-          px-6
-          py-32
-          min-h-screen
-          flex
-          items-center
-        "
+        data-reveal="system"
+        className={`section system-section ${reveal('system')}`}
       >
+        <div className="section-inner">
+          <div className="heading-row system-heading">
+            <div>
+              <p className="section-label">
+                04 / the arum operating system
+              </p>
 
-        <div className="w-full">
+              <h2 className="big-heading">
+                system
+                <br />
+                <span>diagnostics.</span>
+              </h2>
+            </div>
 
-          <p
-            className="
-              text-xs
-              uppercase
-              tracking-[0.25em]
-              text-black/35
-            "
-          >
-            05 / random arum
+            <p className="heading-description">
+              A completely unnecessary but
+              surprisingly accurate analysis
+              of how Arum operates.
+            </p>
+          </div>
+
+          <div className="system-card">
+            <div className="system-grid-pattern" />
+
+            <div className="system-top">
+              <div className="system-name">
+                <span className="online-dot" />
+                arum.exe
+              </div>
+
+              <span>STATUS: ONLINE</span>
+            </div>
+
+            <div className="system-bars">
+              <div className="system-row">
+                <div className="system-label">
+                  <span>sleep schedule</span>
+                  <small>unstable</small>
+                </div>
+
+                <div className="system-track">
+                  <div className="system-fill fill-38" />
+                </div>
+              </div>
+
+              <div className="system-row">
+                <div className="system-label">
+                  <span>productivity</span>
+                  <small>night-based</small>
+                </div>
+
+                <div className="system-track">
+                  <div className="system-fill fill-72" />
+                </div>
+              </div>
+
+              <div className="system-row">
+                <div className="system-label">
+                  <span>social battery</span>
+                  <small>67%</small>
+                </div>
+
+                <div className="system-track">
+                  <div className="system-fill fill-67" />
+                </div>
+              </div>
+
+              <div className="system-row">
+                <div className="system-label">
+                  <span>motivation</span>
+                  <small>loading...</small>
+                </div>
+
+                <div className="system-track">
+                  <div className="system-fill fill-45 loading-bar" />
+                </div>
+              </div>
+            </div>
+
+            <div className="system-stats">
+              <div>
+                <small>default mode</small>
+                <strong>chaotic</strong>
+              </div>
+
+              <div>
+                <small>main activity</small>
+                <strong>scrolling</strong>
+              </div>
+
+              <div>
+                <small>peak hour</small>
+                <strong>10 PM+</strong>
+              </div>
+
+              <div>
+                <small>current state</small>
+                <strong>functioning</strong>
+              </div>
+            </div>
+          </div>
+
+          <div className="cycle-section">
+            <div className="cycle-heading">
+              <span>daily cycle</span>
+              <div />
+              <span>♡</span>
+            </div>
+
+            {[
+              ['08:00', 'probably still sleepy'],
+              ['12:00', 'functioning'],
+              ['17:00', 'looking for food'],
+              ['20:00', 'maybe productive'],
+              ['23:00', 'suddenly has ideas'],
+              ['02:00', 'why am I still awake'],
+            ].map(([time, activity], index) => (
+              <div
+                key={time}
+                className="cycle-item"
+              >
+                <span className="cycle-time">
+                  {time}
+                </span>
+
+                <span className="cycle-dot" />
+
+                <p>{activity}</p>
+
+                <span className="cycle-number">
+                  0{index + 1}
+                </span>
+              </div>
+            ))}
+          </div>
+
+          <p className="system-note">
+            system is functioning normally.
+            <br />
+            probably.
           </p>
+        </div>
+      </section>
 
-          <h2
-            className="
-              mt-8
-              font-[Space_Grotesk]
-              text-5xl
-              md:text-7xl
-              font-bold
-              tracking-[-0.05em]
-            "
-          >
+      {/* ================= RANDOM ================= */}
+      <section
+        data-reveal="random"
+        className={`section random-section ${reveal('random')}`}
+      >
+        <div className="section-inner">
+          <div className="section-heading">
+            <p className="section-label">
+              05 / random arum
+            </p>
+
+            <span className="heading-doodle">
+              ✦
+            </span>
+          </div>
+
+          <h2 className="big-heading">
             ask me
             <br />
-            <span className="text-black/35">
-              something.
-            </span>
+            <span>something.</span>
           </h2>
 
-
-          <div
-            className="
-              mt-16
-              grid
-              md:grid-cols-2
-              gap-12
-              items-start
-            "
-          >
-
-            {/* RANDOM FACT */}
-
+          <div className="random-grid">
             <div>
-
               <button
                 onClick={randomFact}
-                className="
-                  px-6
-                  py-3
-                  rounded-full
-                  bg-black
-                  text-white
-                  text-sm
-                  hover:scale-105
-                  active:scale-95
-                  transition
-                "
+                className="main-button dark-button"
               >
-                surprise me →
+                surprise me
+                <span>→</span>
               </button>
 
-
               <div
-                className="
-                  mt-8
-                  max-w-md
-                  bg-white
-                  border
-                  border-black/10
-                  p-7
-                  rotate-[-1deg]
-                  shadow-[4px_5px_0_rgba(0,0,0,0.04)]
-                "
+                key={factKey}
+                className="fact-card"
               >
+                <div className="fact-pin">✦</div>
 
-                <p
-                  className="
-                    text-xs
-                    uppercase
-                    tracking-widest
-                    text-black/30
-                  "
-                >
+                <p className="card-label">
                   random fact
                 </p>
 
-                <p
-                  className="
-                    mt-5
-                    font-[Space_Grotesk]
-                    text-xl
-                    leading-relaxed
-                  "
-                >
-                  {fact}
-                </p>
-
+                <p>{fact}</p>
               </div>
-
             </div>
 
-
-            {/* MOOD */}
-
-            <div className="md:pt-10 md:pl-8">
-
-              <p
-                className="
-                  text-xs
-                  uppercase
-                  tracking-widest
-                  text-black/30
-                "
-              >
+            <div className="mood-area">
+              <p className="card-label">
                 how productive is Arum today?
               </p>
 
-
-              <div className="mt-8">
-
+              <div className="range-wrap">
                 <input
                   type="range"
                   min="0"
                   max="100"
                   value={mood}
-                  onChange={(event) => setMood(Number(event.target.value))}
-                  className="
-                    w-full
-                    accent-[#8F3138]
-                    cursor-pointer
-                  "
+                  onChange={(event) =>
+                    setMood(Number(event.target.value))
+                  }
                 />
 
-                <div
-                  className="
-                    mt-3
-                    flex
-                    justify-between
-                    text-xs
-                    text-black/30
-                  "
-                >
+                <div className="range-labels">
                   <span>not today</span>
                   <span>dangerously productive</span>
                 </div>
-
               </div>
 
+              <div className="mood-result">
+                <strong>{mood}%</strong>
 
-              <div className="mt-10">
-
-                <p
-                  className="
-                    font-[Space_Grotesk]
-                    text-6xl
-                    font-bold
-                    tracking-tight
-                  "
-                >
-                  {mood}%
-                </p>
-
-                <p
-                  className="
-                    mt-3
-                    max-w-sm
-                    text-black/50
-                    leading-relaxed
-                  "
-                >
+                <p>
                   {getMoodText()}
                 </p>
-
               </div>
+            </div>
+          </div>
+        </div>
+      </section>
 
+      {/* ================= END ================= */}
+      <section className="ending-section">
+        <div className="section-inner">
+          <div className="ending">
+            <div>
+              <p className="ending-title">
+                that's enough
+                <br />
+                Arum for today.
+              </p>
+
+              <p className="ending-subtitle">
+                thanks for stopping by ♡
+              </p>
             </div>
 
+            <div className="ending-note">
+              <p>see you on the other side.</p>
+              <span>
+                probably still scrolling.
+              </span>
+            </div>
           </div>
 
+          <footer className="footer"> 
+            <div className="footer-links">
+              <a
+                href="https://instagram.com/arumvr_"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Instagram ↗
+              </a>
+
+              <button onClick={backToTop}>
+                back to top ↑
+              </button>
+            </div>
+          </footer>
         </div>
-
       </section>
-
-
-      {/* SECTION 06 — END */}
-
-      <section className="max-w-5xl mx-auto px-6 py-32">
-
-        <div
-  className="
-    border-t
-    border-black/15
-    pt-10
-    flex
-    flex-col
-    md:flex-row
-    justify-between
-    gap-10
-  "
->
-
-  <div>
-
-    <p
-      className="
-        font-[Space_Grotesk]
-        text-4xl
-        md:text-6xl
-        font-semibold
-        tracking-[-0.04em]
-      "
-    >
-      that's enough
-      <br />
-      Arum for today.
-    </p>
-
-    <p className="mt-5 text-sm text-black/40">
-      thanks for stopping by.
-    </p>
-
-  </div>
-
-
-  <div
-    className="
-      flex
-      flex-col
-      md:items-end
-      justify-end
-      gap-2
-      text-sm
-      text-black/40
-    "
-  >
-
-    <p>
-      see you on the other side.
-    </p>
-
-    <p className="text-black/25">
-      probably still scrolling.
-    </p>
-
-  </div>
-
-</div>
-
-       <footer
-  className="
-    mt-24
-    pt-8
-    border-t
-    border-black/10
-    flex
-    flex-col
-    sm:flex-row
-    justify-between
-    items-start
-    sm:items-center
-    gap-6
-    text-xs
-    text-black/35
-  "
->
-
-  <div className="flex items-center gap-6">
-
-    <a
-      href="https://instagram.com/arumvr_"
-      target="_blank"
-      rel="noopener noreferrer"
-      className="
-        group
-        flex
-        items-center
-        gap-2
-        hover:text-black
-        transition
-      "
-    >
-
-      <span>
-        Instagram
-      </span>
-
-      <span
-        className="
-          group-hover:translate-x-1
-          transition-transform
-        "
-      >
-        ↗
-      </span>
-
-    </a>
-
-
-    <button
-      onClick={backToTop}
-      className="
-        hover:text-black
-        transition
-      "
-    >
-      back to top ↑
-    </button>
-
-  </div>
-
-</footer>
-
-      </section>
-
     </main>
   )
 }
